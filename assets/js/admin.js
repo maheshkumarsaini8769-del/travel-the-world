@@ -1542,23 +1542,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function populateAdminSelfCreds() {
     if (!window.TravelStore) return;
-    const primary = window.TravelStore.getPrimaryAdmin();
-    if (primary) {
+    let activeUser = null;
+    try {
+      const stored = sessionStorage.getItem('ttw_admin_user');
+      if (stored) activeUser = JSON.parse(stored);
+    } catch (e) {}
+    const targetAcc = activeUser || window.TravelStore.getPrimaryAdmin();
+    if (targetAcc) {
       const nameInput = document.getElementById('adminMyName');
       const emailInput = document.getElementById('adminMyEmail');
       const userInput = document.getElementById('adminMyUsername');
       const passInput = document.getElementById('adminMyPassword');
-      if (nameInput) nameInput.value = primary.name || 'Mahesh Saini';
-      if (emailInput) emailInput.value = primary.email || 'maheshkumarsaini8769@gmail.com';
-      if (userInput) userInput.value = primary.username || 'mahesh';
-      if (passInput) passInput.value = primary.password || 'mahesh99830';
+      if (nameInput) nameInput.value = targetAcc.name || '';
+      if (emailInput) emailInput.value = targetAcc.email || '';
+      if (userInput) userInput.value = targetAcc.username || '';
+      if (passInput) passInput.value = targetAcc.password || '';
 
-      updateHeaderUserPill(primary);
-
-      const hintEl = document.getElementById('adminAuthHint');
-      if (hintEl) {
-        hintEl.innerHTML = `<svg class="ui-icon" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> <strong>Admin Login:</strong> <code>${window.TravelStore.escapeHtml(primary.email)}</code> &bull; Password: <code>${window.TravelStore.escapeHtml(primary.password)}</code>`;
-      }
+      updateHeaderUserPill(targetAcc);
     }
   }
 
@@ -1684,10 +1684,25 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      window.TravelStore.updatePrimaryAdmin({ name, email, username, password });
-      updateHeaderUserPill({ name, role: 'Super Admin' });
+      let activeUser = null;
+      try {
+        const stored = sessionStorage.getItem('ttw_admin_user');
+        if (stored) activeUser = JSON.parse(stored);
+      } catch (e) {}
+
+      let updatedUser = null;
+      if (activeUser && activeUser.id && !activeUser.isPrimary) {
+        window.TravelStore.saveAdminAccount({ id: activeUser.id, name, email, username, password, role: activeUser.role || 'Super Admin' });
+        updatedUser = { ...activeUser, name, email, username, password };
+      } else {
+        updatedUser = window.TravelStore.updatePrimaryAdmin({ name, email, username, password });
+      }
+      if (updatedUser) {
+        sessionStorage.setItem('ttw_admin_user', JSON.stringify(updatedUser));
+        updateHeaderUserPill(updatedUser);
+      }
       renderAdminAccountsTable();
-      showAdminToast('Super Admin credentials updated successfully! New login details saved.');
+      showAdminToast('Credentials updated successfully! New login details saved.');
     });
   }
 
@@ -1742,7 +1757,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // =========================================================================
-  // FESTIVAL THEMES & LIVE SITE CUSTOMIZER TAB
+  // WEBSITE MEDIA & HERO SETTINGS TAB
   // =========================================================================
   const customizerForm = document.getElementById('adminCustomizerForm');
   const btnResetCustomizer = document.getElementById('btnResetCustomizer');
@@ -1750,42 +1765,17 @@ document.addEventListener('DOMContentLoaded', () => {
   function populateCustomizer() {
     const settings = window.TravelStore.getSettings();
 
-    // 1. Theme Selector Cards Highlight
-    const activeTheme = settings.activeTheme || 'diwali';
-    document.querySelectorAll('.theme-card').forEach(card => {
-      const theme = card.getAttribute('data-theme');
-      if (theme === activeTheme) {
-        card.classList.add('active');
-      } else {
-        card.classList.remove('active');
-      }
-    });
-
-    // 2. Populate Form Fields
+    // Populate Form Fields
     const setVal = (id, val) => {
       const el = document.getElementById(id);
       if (el) el.value = val !== undefined ? val : '';
     };
-
-    const festiveActiveEl = document.getElementById('customFestiveActive');
-    if (festiveActiveEl) festiveActiveEl.checked = !!settings.festivalBannerActive;
-
-    const aiActiveEl = document.getElementById('customAiConciergeActive');
-    if (aiActiveEl) aiActiveEl.checked = settings.aiConciergeEnabled !== false;
-
-    const particlesActiveEl = document.getElementById('customParticlesActive');
-    if (particlesActiveEl) particlesActiveEl.checked = settings.festiveParticlesEnabled !== false;
 
     const tiltActiveEl = document.getElementById('customTiltActive');
     if (tiltActiveEl) tiltActiveEl.checked = settings.cardTiltPhysicsEnabled !== false;
 
     const virtual360ActiveEl = document.getElementById('customVirtual360Active');
     if (virtual360ActiveEl) virtual360ActiveEl.checked = settings.virtual360TourEnabled !== false;
-
-    setVal('customFestiveBadge', settings.festivalBannerBadge);
-    setVal('customFestiveText', settings.festivalBannerText);
-    setVal('customFestiveLink', settings.festivalBannerLink);
-    setVal('customFestiveCta', settings.festivalBannerCta);
 
     setVal('customHeroTitle', settings.heroTitle);
     setVal('customHeroDesc', settings.heroDescription);
@@ -1843,37 +1833,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // 1-Click Festival Theme Switcher Cards Event Listeners
-  document.querySelectorAll('.theme-card').forEach(card => {
-    card.addEventListener('click', (e) => {
-      const theme = card.getAttribute('data-theme');
-      if (!theme) return;
-      if (theme === 'normal') {
-        window.TravelStore.saveSettings({
-          activeTheme: 'normal',
-          festivalBannerActive: false,
-          festiveParticlesEnabled: false
-        });
-        showAdminToast('Activated <strong>Normal Mode</strong> (Festival deactivated, clean luxury standard)');
-      } else {
-        window.TravelStore.saveSettings({
-          activeTheme: theme,
-          festivalBannerActive: true,
-          festiveParticlesEnabled: true
-        });
-        const titles = {
-          diwali: 'Diwali Festive Gold',
-          holi: 'Holi Color Fiesta',
-          newyear: 'Christmas & New Year',
-          monsoon: 'Monsoon Romance',
-          classic: 'Classic Bali Luxury'
-        };
-        showAdminToast(`Activated Theme: <strong>${titles[theme] || theme}</strong>`);
-      }
-      populateCustomizer();
-    });
-  });
-
   // Customizer Form Submit (Save Everything to Live Website)
   if (customizerForm) {
     customizerForm.addEventListener('submit', (e) => {
@@ -1884,9 +1843,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return el ? el.value : '';
       };
 
-      const festiveActive = !!document.getElementById('customFestiveActive')?.checked;
-      const aiActive = !!document.getElementById('customAiConciergeActive')?.checked;
-      const particlesActive = !!document.getElementById('customParticlesActive')?.checked;
       const tiltActive = !!document.getElementById('customTiltActive')?.checked;
       const virtual360Active = !!document.getElementById('customVirtual360Active')?.checked;
 
@@ -1897,17 +1853,13 @@ document.addEventListener('DOMContentLoaded', () => {
       };
 
       const newSettings = {
-        festivalBannerActive: festiveActive,
-        aiConciergeEnabled: aiActive,
-        festiveParticlesEnabled: particlesActive,
+        activeTheme: 'normal',
+        festivalBannerActive: false,
+        aiConciergeEnabled: false,
+        festiveParticlesEnabled: false,
         cardTiltPhysicsEnabled: tiltActive,
         virtual360TourEnabled: virtual360Active
       };
-
-      setIfVal(newSettings, 'festivalBannerBadge', getVal('customFestiveBadge'));
-      setIfVal(newSettings, 'festivalBannerText', getVal('customFestiveText'));
-      setIfVal(newSettings, 'festivalBannerLink', getVal('customFestiveLink'));
-      setIfVal(newSettings, 'festivalBannerCta', getVal('customFestiveCta'));
 
       setIfVal(newSettings, 'heroTitle', getVal('customHeroSlide1Title') || getVal('customHeroTitle'));
       setIfVal(newSettings, 'heroDescription', getVal('customHeroSlide1Desc') || getVal('customHeroDesc'));
@@ -1953,10 +1905,12 @@ document.addEventListener('DOMContentLoaded', () => {
   // Restore Default Customizer Settings
   if (btnResetCustomizer) {
     btnResetCustomizer.addEventListener('click', () => {
-      if (confirm('Restore default festival theme and homepage texts?')) {
+      if (confirm('Restore default homepage media and texts?')) {
         window.TravelStore.saveSettings({
-          activeTheme: 'diwali',
-          festivalBannerActive: true,
+          activeTheme: 'normal',
+          festivalBannerActive: false,
+          aiConciergeEnabled: false,
+          festiveParticlesEnabled: false,
           festivalBannerBadge: 'DIWALI SPECIAL',
           festivalBannerText: 'Shubh Deepawali Celebration: Flat 20% OFF on All Bali Packages with Code BALI20 | Free Uluwatu Sunset Passes',
           festivalBannerLink: 'offers.html',

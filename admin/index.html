@@ -52,7 +52,7 @@
         <a class="sidebar-link" data-tab="users">
           <span class="sidebar-icon"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
           <span>Travelers & Users</span>
-          <span class="sidebar-badge" id="badgeActiveUsersLive" style="background: #10b981; color: #ffffff; font-weight: 800;">LIVE</span>
+          <span class="sidebar-badge" id="badgeActiveUsersLive" style="display: none;">0</span>
         </a>
       </li>
       <li class="sidebar-item">
@@ -95,15 +95,13 @@
       <li class="sidebar-item">
         <a class="sidebar-link" data-tab="words">
           <span class="sidebar-icon"><svg class="ui-icon" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></span>
-          <span>Word Master & Site Copy</span>
-          <span class="sidebar-badge" style="background: #2563eb; color: #ffffff; font-weight: 800;">CMS</span>
+          <span>Site Text & Copy</span>
         </a>
       </li>
       <li class="sidebar-item">
         <a class="sidebar-link" data-tab="customizer">
           <span class="sidebar-icon"><svg class="ui-icon" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect width="15" height="14" x="1" y="5" rx="2" ry="2"/></svg></span>
-          <span>Header Media & Themes</span>
-          <span class="sidebar-badge" style="background: #2563eb; color: #ffffff; font-weight: 800;">HERO</span>
+          <span>Website Media & Hero</span>
         </a>
       </li>
       <li class="sidebar-item">
@@ -177,7 +175,7 @@
           </div>
           <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
             <button onclick="document.querySelector('.sidebar-link[data-tab=\'customizer\']').click()" class="btn-sm-outline" style="border-color: #2563eb; color: #2563eb; font-weight: 700; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.8rem; border-radius: 8px;">
-              <svg class="ui-icon" viewBox="0 0 24 24" style="width: 14px; height: 14px;"><polygon points="23 7 16 12 23 17 23 7"/><rect width="15" height="14" x="1" y="5" rx="2" ry="2"/></svg> Header Video & Media &rarr;
+              <svg class="ui-icon" viewBox="0 0 24 24" style="width: 14px; height: 14px;"><polygon points="23 7 16 12 23 17 23 7"/><rect width="15" height="14" x="1" y="5" rx="2" ry="2"/></svg> Website Media &amp; Hero &rarr;
             </button>
             <div class="filter-btn-group" id="dashboardTimeFilters">
               <button class="btn-time-filter" data-period="1d">1 Day</button>
@@ -1462,18 +1460,17 @@
       </section>
 
       <!-- ==============================================
-           TAB 7: FESTIVAL THEMES & LIVE SITE CUSTOMIZER
-           Allows changing theme & all content live on website
+           TAB 7: WEBSITE MEDIA & HERO SETTINGS
            ============================================== -->
       <section class="admin-tab-panel" id="tab-customizer">
         <div style="background: #ffffff; border: 1px solid var(--admin-border); border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
           <div>
-            <h2 style="font-size: 1.4rem; font-weight: 800; color: #0f172a; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.5rem;">
+            <h2 style="font-size: 1.35rem; font-weight: 800; color: #0f172a; margin-bottom: 0.25rem; display: flex; align-items: center; gap: 0.5rem;">
               <svg class="ui-icon" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect width="15" height="14" x="1" y="5" rx="2" ry="2"/></svg>
-              Header Video, Slideshow Media & Theme Studio
+              Website Media &amp; Hero Settings
             </h2>
             <p style="font-size: 0.85rem; color: #64748b;">
-              Customize header background video (strictly soundless), rotating slideshow images, festival themes, and live branding.
+              Manage homepage background video (muted), rotating slideshow images, explore section, and branding.
             </p>
           </div>
           <div style="display: flex; gap: 0.75rem; align-items: center;">
@@ -1482,166 +1479,41 @@
             </a>
             <button type="submit" form="adminCustomizerForm" class="btn-admin-primary" style="background: #2563eb; padding: 0.65rem 1.4rem;">
               <svg class="ui-icon" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-              <span>Save & Publish Live Changes</span>
+              <span>Save &amp; Publish Changes</span>
             </button>
           </div>
         </div>
 
-        <!-- 1. FESTIVAL THEME SWITCHER CARDS -->
-        <div class="admin-card" style="margin-bottom: 2rem;">
-          <div class="admin-card-header" style="display: flex; justify-content: space-between; align-items: center;">
-            <h3 class="admin-card-title">1-Click Festival Theme Switcher</h3>
-            <span style="font-size: 0.8rem; color: #2563eb; font-weight: 700;">Instant Live Reflection</span>
-          </div>
-          <div class="admin-card-body">
-            <div class="theme-cards-grid" id="themeCardsGrid">
-              <!-- Theme 0: Normal / Standard Mode (No Festival) -->
-              <div class="theme-card" data-theme="normal">
-                <div class="theme-swatch-bar theme-normal-swatch"></div>
-                <div class="theme-card-header">
-                  <h4 class="theme-card-title">Normal Standard Mode</h4>
-                  <span class="theme-active-tag">Active Now</span>
-                </div>
-                <p class="theme-card-desc">Standard clean luxury aesthetic. No festival badges, no particle embers, clean royal blue &amp; gold luxury.</p>
-                <button type="button" class="btn-activate-theme" data-theme="normal">Activate Normal Mode</button>
-              </div>
-
-              <!-- Theme 1: Diwali -->
-              <div class="theme-card active" data-theme="diwali">
-                <div class="theme-swatch-bar theme-diwali-swatch"></div>
-                <div class="theme-card-header">
-                  <h4 class="theme-card-title">Diwali Festive Gold</h4>
-                  <span class="theme-active-tag">Active Now</span>
-                </div>
-                <p class="theme-card-desc">Deep royal indigo & glowing festival gold. Golden button glow, celebratory highlights, and warm diya ambience.</p>
-                <button type="button" class="btn-activate-theme" data-theme="diwali">Activate Theme</button>
-              </div>
-
-              <!-- Theme 2: Holi -->
-              <div class="theme-card" data-theme="holi">
-                <div class="theme-swatch-bar theme-holi-swatch"></div>
-                <div class="theme-card-header">
-                  <h4 class="theme-card-title">Holi Color Fiesta</h4>
-                  <span class="theme-active-tag">Active Now</span>
-                </div>
-                <p class="theme-card-desc">Joyful gulal pink, vibrant violet, and tropical azure colors celebrating spring and joy.</p>
-                <button type="button" class="btn-activate-theme" data-theme="holi">Activate Theme</button>
-              </div>
-
-              <!-- Theme 3: Christmas / New Year -->
-              <div class="theme-card" data-theme="newyear">
-                <div class="theme-swatch-bar theme-newyear-swatch"></div>
-                <div class="theme-card-header">
-                  <h4 class="theme-card-title">Christmas &amp; New Year</h4>
-                  <span class="theme-active-tag">Active Now</span>
-                </div>
-                <p class="theme-card-desc">Evergreen pine forest, festive ruby red, and warm star gold warmth for New Year & Christmas.</p>
-                <button type="button" class="btn-activate-theme" data-theme="newyear">Activate Theme</button>
-              </div>
-
-              <!-- Theme 4: Monsoon -->
-              <div class="theme-card" data-theme="monsoon">
-                <div class="theme-swatch-bar theme-monsoon-swatch"></div>
-                <div class="theme-card-header">
-                  <h4 class="theme-card-title">Monsoon Romance</h4>
-                  <span class="theme-active-tag">Active Now</span>
-                </div>
-                <p class="theme-card-desc">Rainforest emerald, deep teal, and soothing cloud mist for romantic tropical escapes.</p>
-                <button type="button" class="btn-activate-theme" data-theme="monsoon">Activate Theme</button>
-              </div>
-
-              <!-- Theme 5: Classic -->
-              <div class="theme-card" data-theme="classic">
-                <div class="theme-swatch-bar theme-classic-swatch"></div>
-                <div class="theme-card-header">
-                  <h4 class="theme-card-title">Classic Bali Luxury</h4>
-                  <span class="theme-active-tag">Active Now</span>
-                </div>
-                <p class="theme-card-desc">Deep obsidian slate, crystal ocean turquoise, and timeless luxury island aesthetic.</p>
-                <button type="button" class="btn-activate-theme" data-theme="classic">Activate Theme</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 2. EDITABLE CONTENT FORM -->
+        <!-- EDITABLE CONTENT FORM -->
         <form id="adminCustomizerForm">
           
-          <!-- ADVANCED EXPERIENCE FEATURES -->
-          <div class="admin-card" style="margin-bottom: 1.5rem; background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%); border-color: #bfdbfe;">
-            <div class="admin-card-header" style="background: transparent; border-bottom: 1px solid #dbeafe; display: flex; justify-content: space-between; align-items: center;">
-              <h3 class="admin-card-title" style="color: #1e40af;">Next-Gen Advanced Experience Engine</h3>
-              <span style="font-size: 0.72rem; background: #2563eb; color: #ffffff; padding: 0.2rem 0.6rem; border-radius: 9999px; font-weight: 800;">ACTIVE NOW</span>
+          <!-- INTERACTIVE STOREFRONT FEATURES -->
+          <div class="admin-card" style="margin-bottom: 1.5rem;">
+            <div class="admin-card-header" style="display: flex; justify-content: space-between; align-items: center;">
+              <h3 class="admin-card-title">Interactive Storefront Features</h3>
             </div>
             <div class="admin-card-body">
-              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem;">
-                <div style="display: flex; align-items: flex-start; gap: 0.75rem; background: #ffffff; padding: 0.85rem 1rem; border-radius: 8px; border: 1px solid #e2e8f0;">
-                  <input type="checkbox" id="customAiConciergeActive" style="width: 18px; height: 18px; cursor: pointer; margin-top: 2px;">
-                  <div>
-                    <label for="customAiConciergeActive" style="margin: 0; font-weight: 700; cursor: pointer; display: block;">Ketut AI Concierge</label>
-                    <span style="font-size: 0.76rem; color: #64748b;">Smart Balinese Assistant with ₹ Indian budget advice</span>
-                  </div>
-                </div>
-
-                <div style="display: flex; align-items: flex-start; gap: 0.75rem; background: #ffffff; padding: 0.85rem 1rem; border-radius: 8px; border: 1px solid #e2e8f0;">
-                  <input type="checkbox" id="customParticlesActive" style="width: 18px; height: 18px; cursor: pointer; margin-top: 2px;">
-                  <div>
-                    <label for="customParticlesActive" style="margin: 0; font-weight: 700; cursor: pointer; display: block;">Theme-Adaptive Particles</label>
-                    <span style="font-size: 0.76rem; color: #64748b;">Floating Diwali embers, Holi gulal, Xmas starlight</span>
-                  </div>
-                </div>
-
-                <div style="display: flex; align-items: flex-start; gap: 0.75rem; background: #ffffff; padding: 0.85rem 1rem; border-radius: 8px; border: 1px solid #e2e8f0;">
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem;">
+                <div style="display: flex; align-items: flex-start; gap: 0.75rem; background: #f8fafc; padding: 0.85rem 1rem; border-radius: 8px; border: 1px solid #e2e8f0;">
                   <input type="checkbox" id="customTiltActive" style="width: 18px; height: 18px; cursor: pointer; margin-top: 2px;">
                   <div>
-                    <label for="customTiltActive" style="margin: 0; font-weight: 700; cursor: pointer; display: block;">3D Perspective Tilt Physics</label>
-                    <span style="font-size: 0.76rem; color: #64748b;">Interactive card tilt & specular light reflection</span>
+                    <label for="customTiltActive" style="margin: 0; font-weight: 700; cursor: pointer; display: block;">3D Card Tilt Effect</label>
+                    <span style="font-size: 0.76rem; color: #64748b;">Subtle hover depth on destination cards</span>
                   </div>
                 </div>
 
-                <div style="display: flex; align-items: flex-start; gap: 0.75rem; background: #ffffff; padding: 0.85rem 1rem; border-radius: 8px; border: 1px solid #e2e8f0;">
+                <div style="display: flex; align-items: flex-start; gap: 0.75rem; background: #f8fafc; padding: 0.85rem 1rem; border-radius: 8px; border: 1px solid #e2e8f0;">
                   <input type="checkbox" id="customVirtual360Active" style="width: 18px; height: 18px; cursor: pointer; margin-top: 2px;">
                   <div>
-                    <label for="customVirtual360Active" style="margin: 0; font-weight: 700; cursor: pointer; display: block;">360° Virtual Island Tour</label>
-                    <span style="font-size: 0.76rem; color: #64748b;">Interactive 360 drag-to-pan landmark panorama</span>
+                    <label for="customVirtual360Active" style="margin: 0; font-weight: 700; cursor: pointer; display: block;">360° Virtual Landmark Tour</label>
+                    <span style="font-size: 0.76rem; color: #64748b;">Interactive drag-to-pan panorama viewer</span>
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
-            
-            <!-- TOP ANNOUNCEMENT BAR -->
-            <div class="admin-card">
-              <div class="admin-card-header">
-                <h3 class="admin-card-title">Sticky Festival Announcement Bar</h3>
-              </div>
-              <div class="admin-card-body">
-                <div class="admin-form-group" style="display: flex; align-items: center; gap: 0.75rem; background: #f8fafc; padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 1rem;">
-                  <input type="checkbox" id="customFestiveActive" style="width: 18px; height: 18px; cursor: pointer;">
-                  <label for="customFestiveActive" style="margin: 0; font-weight: 700; cursor: pointer;">Show Top Announcement Bar Across Website</label>
-                </div>
-                <div class="admin-form-group">
-                  <label for="customFestiveBadge">Badge Label</label>
-                  <input type="text" id="customFestiveBadge" class="admin-form-control" placeholder="e.g. DIWALI SPECIAL">
-                </div>
-                <div class="admin-form-group">
-                  <label for="customFestiveText">Announcement Message</label>
-                  <textarea id="customFestiveText" rows="2" class="admin-form-control" placeholder="Promotional message visible across all pages"></textarea>
-                </div>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                  <div class="admin-form-group">
-                    <label for="customFestiveLink">Button Link</label>
-                    <input type="text" id="customFestiveLink" class="admin-form-control" placeholder="offers.html">
-                  </div>
-                  <div class="admin-form-group">
-                    <label for="customFestiveCta">Button Text</label>
-                    <input type="text" id="customFestiveCta" class="admin-form-control" placeholder="Claim Offer →">
-                  </div>
-                </div>
-              </div>
-            </div>
+          <div style="display: grid; grid-template-columns: 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
 
             <!-- HERO SECTION & CINEMATIC VIDEO CUSTOMIZER -->
             <div class="admin-card" id="headerHeroVideoCard">
@@ -2319,7 +2191,7 @@
   <div id="adminToastContainer"></div>
 
   <!-- Shared Store and Admin Script -->
-  <script src="../assets/js/travel-store.js"></script>
-  <script src="../assets/js/admin.js"></script>
+  <script src="../assets/js/travel-store.js?v=20261214b"></script>
+  <script src="../assets/js/admin.js?v=20261214b"></script>
 </body>
 </html>

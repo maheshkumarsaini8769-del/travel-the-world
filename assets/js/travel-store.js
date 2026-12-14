@@ -811,8 +811,8 @@
     gstRate: 5,
 
     // Festival Theme & Announcement Bar ('normal' = Regular clean mode, no festival)
-    activeTheme: 'diwali', // 'normal', 'diwali', 'holi', 'newyear', 'monsoon', 'classic'
-    festivalBannerActive: true,
+    activeTheme: 'normal', // 'normal', 'diwali', 'holi', 'newyear', 'monsoon', 'classic'
+    festivalBannerActive: false,
     festivalBannerBadge: 'DIWALI SPECIAL',
     festivalBannerText: 'Shubh Deepawali Celebration: Flat 20% OFF on All Bali Packages with Code BALI20 | Free Uluwatu Sunset Passes',
     festivalBannerLink: 'offers.html',
@@ -966,8 +966,8 @@
     footerSecureBadge: 'Certified Indonesian Tour Operator #7819/BALI',
 
     // Advanced Next-Gen Experience Flags
-    aiConciergeEnabled: true,
-    festiveParticlesEnabled: true,
+    aiConciergeEnabled: false,
+    festiveParticlesEnabled: false,
     cardTiltPhysicsEnabled: true,
     virtual360TourEnabled: true
   };
@@ -1655,25 +1655,47 @@
 
     saveAdminAccount: function (accData) {
       const accounts = this.getAdminAccounts();
+      const cleanEmail = (accData.email || '').trim();
+      const cleanUsername = accData.username ? accData.username.trim() : cleanEmail.split('@')[0];
+      const cleanPassword = (accData.password || '').trim();
+
       if (accData.id) {
         const idx = accounts.findIndex(a => a.id === accData.id);
         if (idx !== -1) {
-          accounts[idx] = { ...accounts[idx], ...accData };
+          accounts[idx] = {
+            ...accounts[idx],
+            ...accData,
+            email: cleanEmail || accounts[idx].email,
+            username: cleanUsername || accounts[idx].username,
+            password: cleanPassword || accounts[idx].password
+          };
         } else {
-          accounts.push(accData);
+          accounts.push({ ...accData, email: cleanEmail, username: cleanUsername, password: cleanPassword });
         }
       } else {
-        const newAcc = {
-          id: 'admin-' + Date.now(),
-          name: accData.name || 'Staff User',
-          email: accData.email.trim(),
-          username: accData.username ? accData.username.trim() : accData.email.split('@')[0],
-          password: accData.password.trim(),
-          role: accData.role || 'Manager',
-          isPrimary: false,
-          createdAt: new Date().toISOString().split('T')[0]
-        };
-        accounts.push(newAcc);
+        const existingIdx = accounts.findIndex(a => a.email && a.email.trim().toLowerCase() === cleanEmail.toLowerCase());
+        if (existingIdx !== -1) {
+          accounts[existingIdx] = {
+            ...accounts[existingIdx],
+            name: accData.name || accounts[existingIdx].name,
+            email: cleanEmail,
+            username: cleanUsername || accounts[existingIdx].username,
+            password: cleanPassword,
+            role: accData.role || accounts[existingIdx].role
+          };
+        } else {
+          const newAcc = {
+            id: 'admin-' + Date.now(),
+            name: (accData.name || 'Staff User').trim(),
+            email: cleanEmail,
+            username: cleanUsername,
+            password: cleanPassword,
+            role: accData.role || 'Manager',
+            isPrimary: false,
+            createdAt: new Date().toISOString().split('T')[0]
+          };
+          accounts.push(newAcc);
+        }
       }
       this.saveAdminAccounts(accounts);
       return accounts;
@@ -1693,20 +1715,23 @@
       const p = password.trim();
 
       const accounts = this.getAdminAccounts();
-      const match = accounts.find(a => 
-        ((a.email && a.email.toLowerCase() === q) || (a.username && a.username.toLowerCase() === q)) &&
-        a.password === p
-      );
+      const match = accounts.find(a => {
+        const emailLower = a.email ? a.email.trim().toLowerCase() : '';
+        const userLower = a.username ? a.username.trim().toLowerCase() : '';
+        const prefixLower = emailLower.includes('@') ? emailLower.split('@')[0] : emailLower;
+        const passTrimmed = a.password ? String(a.password).trim() : '';
+        return (emailLower === q || userLower === q || (prefixLower && prefixLower === q)) && passTrimmed === p;
+      });
 
       if (match) {
         return { success: true, user: match };
       }
 
-      // Built-in hardcoded fallback guarantee for Devendra's credentials
+      // Built-in fallback guarantee for Devendra's credentials
       if ((q === 'sainidevendra416@gmail.com' || q === 'devendra' || q === 'sainidevendra416') && (p === '27101993' || p === 'mahesh99830')) {
         return { success: true, user: accounts.find(a => a.id === 'admin-devendra') || DEFAULT_ADMIN_ACCOUNTS[1] };
       }
-      // Built-in hardcoded fallback guarantee for Mahesh's credentials
+      // Built-in fallback guarantee for Mahesh's credentials
       if ((q === 'maheshkumarsaini8769@gmail.com' || q === 'mahesh' || q === 'maheshkumarsaini') && (p === 'mahesh99830' || p === 'mahesh2026' || p === '27101993')) {
         return { success: true, user: accounts[0] || DEFAULT_ADMIN_ACCOUNTS[0] };
       }
@@ -1829,40 +1854,15 @@
       if (typeof document === 'undefined' || !document.body) return;
       const settings = this.getSettings();
 
-      // 1. Theme Class Switcher on Body ('normal' = clean standard mode)
-      const theme = settings.activeTheme || 'normal';
+      // 1. Clean Standard Theme on Body
       const allThemes = ['theme-normal', 'theme-diwali', 'theme-holi', 'theme-newyear', 'theme-monsoon', 'theme-classic'];
       allThemes.forEach(t => document.body.classList.remove(t));
-      document.body.classList.add('theme-' + theme);
-      document.body.setAttribute('data-active-theme', theme);
+      document.body.classList.add('theme-normal');
+      document.body.setAttribute('data-active-theme', 'normal');
 
-      // 2. Sticky Festival Announcement Bar (Universal Across Pages)
-      if (!document.body.classList.contains('admin-body')) {
-        let banner = document.getElementById('festivalAnnouncementBar');
-        if (settings.festivalBannerActive && theme !== 'normal') {
-          if (!banner) {
-            banner = document.createElement('div');
-            banner.id = 'festivalAnnouncementBar';
-            banner.className = 'festival-announcement-bar';
-            document.body.insertAdjacentElement('afterbegin', banner);
-          }
-          banner.style.display = 'flex';
-          banner.innerHTML = `
-            <div class="festival-banner-inner">
-              <span class="festival-banner-badge" id="festiveBadge">${settings.festivalBannerBadge || 'FESTIVE SPECIAL'}</span>
-              <span class="festival-banner-text" id="festiveText">${settings.festivalBannerText || ''}</span>
-              <a href="${settings.festivalBannerLink || 'offers.html'}" class="festival-banner-cta" id="festiveCta">${settings.festivalBannerCta || 'Claim Offer →'}</a>
-              <button class="festival-banner-close" id="festiveCloseBtn" aria-label="Dismiss banner" title="Dismiss banner">&times;</button>
-            </div>
-          `;
-          const closeBtn = banner.querySelector('#festiveCloseBtn');
-          if (closeBtn) {
-            closeBtn.onclick = () => { banner.style.display = 'none'; };
-          }
-        } else if (banner) {
-          banner.style.display = 'none';
-        }
-      }
+      // 2. Ensure no Festival Announcement Bar is rendered
+      const existingBanner = document.getElementById('festivalAnnouncementBar');
+      if (existingBanner) existingBanner.remove();
 
       // 3. Homepage Hero Video & Poster (Strictly Muted / Zero Audio)
       const heroVideo = document.getElementById('heroVideo');

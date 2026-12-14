@@ -10,11 +10,9 @@
 /* ==========================================================================
    1. KETUT AI CONCIERGE WIDGET & DRAWER
    ========================================================================== */
-.ketut-ai-widget {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  z-index: 1000;
+.ketut-ai-widget,
+.ketut-ai-drawer {
+  display: none !important;
 }
 
 .ketut-trigger-btn {
